@@ -38,11 +38,28 @@ interface FormattedSession extends Session {
 
 // Helper function to safely format a timestamp
 const formatTimestamp = (timestamp: number | null | undefined, defaultString: string): string => {
-  if (typeof timestamp === 'number' && !isNaN(timestamp)) {
+  if (typeof timestamp === 'number' && !isNaN(timestamp) && timestamp > 0) {
     return new Date(timestamp).toLocaleString();
   }
   return defaultString;
 };
+
+// Helper to get a valid start timestamp, falling back to the session ID
+const getSessionStartTime = (session: Session, sessionId: string): number | null => {
+    if (session?.startTime && typeof session.startTime === 'number') {
+      return session.startTime;
+    }
+    // Fallback to extracting timestamp from session ID, e.g., "session_py_1720498800000" or "session_1720498800000"
+    const match = sessionId.match(/_(\d+)$/);
+    if (match && match[1]) {
+      return parseInt(match[1], 10);
+    }
+    const simpleMatch = sessionId.match(/^(\d+)$/);
+    if (simpleMatch && simpleMatch[1]) {
+        return parseInt(simpleMatch[1], 10);
+    }
+    return null;
+  };
 
 
 export function HistoryModal({ isOpen, onClose, sessions, portName }: HistoryModalProps) {
@@ -52,16 +69,21 @@ export function HistoryModal({ isOpen, onClose, sessions, portName }: HistoryMod
   useEffect(() => {
     if (isOpen) {
       const sessionList = Object.entries(sessions)
-        .map(([id, session]) => ({
-          id,
-          ...session,
-          formattedStartTime: formatTimestamp(session.startTime, 'N/A'),
-          formattedEndTime: session.status === 'completed' 
-              ? formatTimestamp(session.endTime, 'Completed') 
-              : 'In Progress',
-        }))
+        .map(([id, session]) => {
+            const startTime = getSessionStartTime(session, id);
+            return {
+                id,
+                ...session,
+                // We use the derived startTime for formatting, ensuring it's never invalid
+                startTime: startTime, 
+                formattedStartTime: formatTimestamp(startTime, 'N/A'),
+                formattedEndTime: session.status === 'completed' 
+                    ? formatTimestamp(session.endTime, 'Completed') 
+                    : 'In Progress',
+            }
+        })
         .sort((a, b) => (b.startTime || 0) - (a.startTime || 0));
-      setFormattedSessions(sessionList);
+      setFormattedSessions(sessionList as FormattedSession[]);
     }
   }, [sessions, isOpen]);
 
