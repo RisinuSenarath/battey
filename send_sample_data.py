@@ -18,19 +18,8 @@ def main():
     # Ensure this file is in your project root and named serviceAccountKey.json
     SERVICE_ACCOUNT_KEY_PATH = 'serviceAccountKey.json'
 
-    # Get the Database URL from environment variables
-    DATABASE_URL = os.getenv('NEXT_PUBLIC_FIREBASE_DATABASE_URL')
-    PROJECT_ID = os.getenv('NEXT_PUBLIC_FIREBASE_PROJECT_ID')
-
-
-    if not DATABASE_URL:
-        print("Error: NEXT_PUBLIC_FIREBASE_DATABASE_URL not found in .env file.")
-        print("Please ensure it's set to your full database URL, e.g., https://<your-project-id>-default-rtdb.firebaseio.com")
-        return
-
-    if not PROJECT_ID:
-        print("Error: NEXT_PUBLIC_FIREBASE_PROJECT_ID not found in .env file.")
-        return
+    # The correct, regional URL for your Firebase Realtime Database
+    DATABASE_URL = 'https://chargetrack-mv5is-default-rtdb.asia-southeast1.firebasedatabase.app'
 
     if not os.path.exists(SERVICE_ACCOUNT_KEY_PATH):
         print(f"Error: Service account key file not found at '{SERVICE_ACCOUNT_KEY_PATH}'")
@@ -125,4 +114,3 @@ def main():
 
 if __name__ == '__main__':
     main()
-
