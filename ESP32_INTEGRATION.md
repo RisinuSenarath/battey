@@ -32,7 +32,7 @@ Here is a complete example sketch for your ESP32. You will need to fill in your 
 
 -   **`WIFI_SSID`**: Your WiFi network name.
 -   **`WIFI_PASSWORD`**: Your WiFi password.
--   **`FIREBASE_HOST`**: Your project's database URL, without `https://`. You can find this in your `.env` file (e.g., `chargetrack-mv5is.firebaseio.com`).
+-   **`FIREBASE_HOST`**: Your project's database URL.
 -   **`FIREBASE_SECRET`**: The database secret you copied from the Firebase console.
 
 ```cpp
@@ -45,7 +45,8 @@ Here is a complete example sketch for your ESP32. You will need to fill in your 
 #define WIFI_PASSWORD "YOUR_WIFI_PASSWORD"
 
 // 2. Firebase Project Configuration
-#define FIREBASE_HOST "chargetrack-mv5is.firebaseio.com" // Without https://
+// IMPORTANT: Make sure this matches the URL from your Firebase project, especially the region.
+#define FIREBASE_HOST "chargetrack-mv5is-default-rtdb.asia-southeast1.firebasedatabase.app"
 #define FIREBASE_SECRET "YOUR_DATABASE_SECRET"
 
 // Firebase data objects

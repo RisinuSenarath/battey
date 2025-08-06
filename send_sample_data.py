@@ -20,10 +20,16 @@ def main():
 
     # Get the Database URL from environment variables
     DATABASE_URL = os.getenv('NEXT_PUBLIC_FIREBASE_DATABASE_URL')
+    PROJECT_ID = os.getenv('NEXT_PUBLIC_FIREBASE_PROJECT_ID')
 
 
     if not DATABASE_URL:
         print("Error: NEXT_PUBLIC_FIREBASE_DATABASE_URL not found in .env file.")
+        print("Please ensure it's set to your full database URL, e.g., https://<your-project-id>-default-rtdb.firebaseio.com")
+        return
+
+    if not PROJECT_ID:
+        print("Error: NEXT_PUBLIC_FIREBASE_PROJECT_ID not found in .env file.")
         return
 
     if not os.path.exists(SERVICE_ACCOUNT_KEY_PATH):
