@@ -39,16 +39,18 @@ export function HistoryModal({ isOpen, onClose, sessions, portName }: HistoryMod
   const [formattedSessions, setFormattedSessions] = useState<FormattedSession[]>([]);
 
   useEffect(() => {
-    const sessionList = Object.entries(sessions)
-      .map(([id, session]) => ({
-        id,
-        ...session,
-        formattedStartTime: new Date(session.startTime).toLocaleString(),
-        formattedEndTime: session.endTime ? new Date(session.endTime).toLocaleString() : 'In Progress',
-      }))
-      .sort((a, b) => b.startTime - a.startTime);
-    setFormattedSessions(sessionList);
-  }, [sessions]);
+    if (isOpen) {
+      const sessionList = Object.entries(sessions)
+        .map(([id, session]) => ({
+          id,
+          ...session,
+          formattedStartTime: new Date(session.startTime).toLocaleString(),
+          formattedEndTime: session.endTime ? new Date(session.endTime).toLocaleString() : 'In Progress',
+        }))
+        .sort((a, b) => b.startTime - a.startTime);
+      setFormattedSessions(sessionList);
+    }
+  }, [sessions, isOpen]);
 
   const getStatusBadgeVariant = (status: string | undefined): "default" | "secondary" | "destructive" | "outline" => {
     switch (status) {
@@ -95,8 +97,8 @@ export function HistoryModal({ isOpen, onClose, sessions, portName }: HistoryMod
     logData.forEach(log => {
       const logRow = [
         new Date(log.timestamp).toLocaleString(),
-        log.voltage.toFixed(2),
-        log.current.toFixed(2),
+        Number(log.voltage).toFixed(2),
+        Number(log.current).toFixed(2),
         log.cycle,
       ];
       tableRows.push(logRow);
