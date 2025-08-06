@@ -46,10 +46,10 @@ export function HistoryModal({ isOpen, onClose, sessions, portName }: HistoryMod
         .map(([id, session]) => ({
           id,
           ...session,
-          formattedStartTime: new Date(session.startTime).toLocaleString(),
+          formattedStartTime: session.startTime ? new Date(session.startTime).toLocaleString() : 'N/A',
           formattedEndTime: session.endTime ? new Date(session.endTime).toLocaleString() : 'In Progress',
         }))
-        .sort((a, b) => b.startTime - a.startTime);
+        .sort((a, b) => (b.startTime || 0) - (a.startTime || 0));
       setFormattedSessions(sessionList);
     }
   }, [sessions, isOpen]);
@@ -81,25 +81,27 @@ export function HistoryModal({ isOpen, onClose, sessions, portName }: HistoryMod
     doc.setFontSize(12);
     doc.text(`Port: ${portName}`, 14, 32);
     doc.text(`Session ID: ${session.id}`, 14, 38);
-    doc.text(`Battery Type: ${session.batteryType}`, 14, 44);
+    doc.text(`Battery Type: ${session.batteryType || 'N/A'}`, 14, 44);
     doc.text(`Start Time: ${session.formattedStartTime}`, 14, 50);
     doc.text(`End Time: ${session.formattedEndTime}`, 14, 56);
-    doc.text(`Status: ${session.status}`, 14, 62);
+    doc.text(`Status: ${session.status || 'N/A'}`, 14, 62);
 
     let tableStartY = 70;
 
     // Add chart image if it exists
     if (chartElement) {
         try {
-            const canvas = await html2canvas(chartElement);
+            const canvas = await html2canvas(chartElement, {
+              backgroundColor: null, // Use a transparent background
+            });
             const imgData = canvas.toDataURL('image/png');
             const imgProps = doc.getImageProperties(imgData);
             const pdfWidth = doc.internal.pageSize.getWidth();
             const imgWidth = pdfWidth - 28; // with some margin
             const imgHeight = (imgProps.height * imgWidth) / imgProps.width;
             
-            doc.addImage(imgData, 'PNG', 14, 70, imgWidth, imgHeight);
-            tableStartY = 70 + imgHeight + 10;
+            doc.addImage(imgData, 'PNG', 14, 75, imgWidth, imgHeight);
+            tableStartY = 75 + imgHeight + 10;
         } catch (error) {
             console.error("Error generating chart canvas:", error);
         }
@@ -122,7 +124,7 @@ export function HistoryModal({ isOpen, onClose, sessions, portName }: HistoryMod
         new Date(log.timestamp).toLocaleString(),
         Number(log.voltage).toFixed(2),
         Number(log.current).toFixed(2),
-        log.cycle,
+        log.cycle || 'N/A',
       ];
       tableRows.push(logRow);
     });
@@ -154,9 +156,9 @@ export function HistoryModal({ isOpen, onClose, sessions, portName }: HistoryMod
                     <div className="flex justify-between items-center w-full pr-4">
                       <div className="flex flex-col text-left">
                         <span className="font-semibold">{session.formattedStartTime}</span>
-                        <span className="text-sm text-muted-foreground">{session.batteryType}</span>
+                        <span className="text-sm text-muted-foreground">{session.batteryType || 'N/A'}</span>
                       </div>
-                      <Badge variant={getStatusBadgeVariant(session.status)} className="capitalize">{session.status}</Badge>
+                      <Badge variant={getStatusBadgeVariant(session.status)} className="capitalize">{session.status || 'Unknown'}</Badge>
                     </div>
                   </AccordionTrigger>
                   <AccordionContent>

@@ -29,20 +29,21 @@ const char* portId = "port_3"; // Example: Corresponds to "Port 3" in the app
 
 // We will use this to keep track of the session on the ESP32 side
 String currentSessionId = "";
+unsigned long startTimestamp = 0;
 
 void setup() {
   Serial.begin(115200);
   
-  // Create a new session ID based on the time
-  unsigned long startTime = millis();
-  currentSessionId = "session_" + String(startTime);
+  // Create a new session ID and timestamp
+  startTimestamp = millis();
+  currentSessionId = "session_" + String(startTimestamp);
 
   // Send a startup message to the Python script to begin the session
   StaticJsonDocument<256> doc;
   doc["type"] = "start";
   doc["portId"] = portId;
   doc["sessionId"] = currentSessionId;
-  doc["startTime"] = startTime;
+  doc["startTime"] = startTimestamp;
   doc["batteryType"] = "LiPo";
   
   serializeJson(doc, Serial);
@@ -59,7 +60,7 @@ void loop() {
   doc["type"] = "log";
   doc["portId"] = portId;
   doc["sessionId"] = currentSessionId;
-  doc["timestamp"] = millis();
+  doc["timestamp"] = startTimestamp + (millis() - startTimestamp);
   doc["voltage"] = voltage;
   doc["current"] = current;
 
