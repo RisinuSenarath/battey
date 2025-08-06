@@ -13,18 +13,6 @@ const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
-// Simple validation
-if (
-  !firebaseConfig.apiKey ||
-  !firebaseConfig.authDomain ||
-  !firebaseConfig.databaseURL ||
-  !firebaseConfig.projectId
-) {
-  throw new Error(
-    'Firebase configuration is missing. Make sure you have a .env file with all the required NEXT_PUBLIC_FIREBASE_* variables.'
-  );
-}
-
 // Initialize Firebase
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 const database = getDatabase(app);
