@@ -1,7 +1,8 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import html2canvas from 'html2canvas';
 import {
   Dialog,
   DialogContent,
@@ -37,6 +38,7 @@ interface FormattedSession extends Session {
 
 export function HistoryModal({ isOpen, onClose, sessions, portName }: HistoryModalProps) {
   const [formattedSessions, setFormattedSessions] = useState<FormattedSession[]>([]);
+  const chartRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   useEffect(() => {
     if (isOpen) {
@@ -67,8 +69,9 @@ export function HistoryModal({ isOpen, onClose, sessions, portName }: HistoryMod
     }
   };
 
-  const generatePdf = (session: FormattedSession) => {
+  const generatePdf = async (session: FormattedSession) => {
     const doc = new jsPDF();
+    const chartElement = chartRefs.current[session.id];
 
     // Title
     doc.setFontSize(20);
@@ -82,6 +85,26 @@ export function HistoryModal({ isOpen, onClose, sessions, portName }: HistoryMod
     doc.text(`Start Time: ${session.formattedStartTime}`, 14, 50);
     doc.text(`End Time: ${session.formattedEndTime}`, 14, 56);
     doc.text(`Status: ${session.status}`, 14, 62);
+
+    let tableStartY = 70;
+
+    // Add chart image if it exists
+    if (chartElement) {
+        try {
+            const canvas = await html2canvas(chartElement);
+            const imgData = canvas.toDataURL('image/png');
+            const imgProps = doc.getImageProperties(imgData);
+            const pdfWidth = doc.internal.pageSize.getWidth();
+            const imgWidth = pdfWidth - 28; // with some margin
+            const imgHeight = (imgProps.height * imgWidth) / imgProps.width;
+            
+            doc.addImage(imgData, 'PNG', 14, 70, imgWidth, imgHeight);
+            tableStartY = 70 + imgHeight + 10;
+        } catch (error) {
+            console.error("Error generating chart canvas:", error);
+        }
+    }
+
 
     // Logs Table
     const tableColumn = ["Timestamp", "Voltage (V)", "Current (A)", "Cycle"];
@@ -107,7 +130,7 @@ export function HistoryModal({ isOpen, onClose, sessions, portName }: HistoryMod
     autoTable(doc, {
       head: [tableColumn],
       body: tableRows,
-      startY: 70,
+      startY: tableStartY,
     });
 
     doc.save(`session-report-${session.id}.pdf`);
@@ -137,7 +160,9 @@ export function HistoryModal({ isOpen, onClose, sessions, portName }: HistoryMod
                     </div>
                   </AccordionTrigger>
                   <AccordionContent>
-                    <LiveChart data={session.logs} />
+                    <div ref={el => chartRefs.current[session.id] = el}>
+                        <LiveChart data={session.logs} />
+                    </div>
                     <div className="mt-4 flex justify-end">
                       <Button variant="outline" onClick={() => generatePdf(session)}>
                         <Download className="mr-2" />
