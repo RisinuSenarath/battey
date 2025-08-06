@@ -17,13 +17,15 @@ def main():
     # Path to your Firebase service account key file
     # Ensure this file is in your project root and named serviceAccountKey.json
     SERVICE_ACCOUNT_KEY_PATH = 'serviceAccountKey.json'
-
-    # The correct, regional URL for your Firebase Realtime Database
-    DATABASE_URL = 'https://chargetrack-mv5is-default-rtdb.asia-southeast1.firebasedatabase.app'
+    DATABASE_URL = os.getenv('NEXT_PUBLIC_FIREBASE_DATABASE_URL')
 
     if not os.path.exists(SERVICE_ACCOUNT_KEY_PATH):
         print(f"Error: Service account key file not found at '{SERVICE_ACCOUNT_KEY_PATH}'")
         print("Please download it from your Firebase project settings and place it in the project root.")
+        return
+        
+    if not DATABASE_URL:
+        print("Error: NEXT_PUBLIC_FIREBASE_DATABASE_URL is not set in your .env file.")
         return
 
     # --- Firebase Initialization ---
