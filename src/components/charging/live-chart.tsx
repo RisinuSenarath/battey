@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { Line, LineChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import type { LogEntry } from '@/types';
 import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartLegend, ChartLegendContent } from "@/components/ui/chart";
@@ -22,6 +22,12 @@ const chartConfig = {
 } satisfies ChartConfig;
 
 export function LiveChart({ data }: LiveChartProps) {
+    const [isClient, setIsClient] = useState(false);
+
+    useEffect(() => {
+        setIsClient(true);
+    }, []);
+
   const chartData = useMemo(() => {
     if (!data) return [];
     return Object.entries(data)
@@ -33,7 +39,7 @@ export function LiveChart({ data }: LiveChartProps) {
       .sort((a, b) => a.timestamp - b.timestamp);
   }, [data]);
 
-  if (chartData.length < 2) {
+  if (!isClient || chartData.length < 2) {
     return (
       <div className="flex h-[300px] w-full items-center justify-center rounded-lg border border-dashed text-muted-foreground">
         Waiting for session data...

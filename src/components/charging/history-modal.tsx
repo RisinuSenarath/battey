@@ -1,5 +1,5 @@
 'use client';
-
+import { useState, useEffect } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -26,10 +26,26 @@ interface HistoryModalProps {
   portName: string;
 }
 
+interface FormattedSession extends Session {
+  id: string;
+  formattedStartTime: string;
+  formattedEndTime: string;
+}
+
 export function HistoryModal({ isOpen, onClose, sessions, portName }: HistoryModalProps) {
-  const sessionList = Object.entries(sessions)
-    .map(([id, session]) => ({ id, ...session }))
-    .sort((a, b) => b.startTime - a.startTime);
+  const [formattedSessions, setFormattedSessions] = useState<FormattedSession[]>([]);
+
+  useEffect(() => {
+    const sessionList = Object.entries(sessions)
+      .map(([id, session]) => ({
+        id,
+        ...session,
+        formattedStartTime: new Date(session.startTime).toLocaleString(),
+        formattedEndTime: session.endTime ? new Date(session.endTime).toLocaleString() : 'In Progress',
+      }))
+      .sort((a, b) => b.startTime - a.startTime);
+    setFormattedSessions(sessionList);
+  }, [sessions]);
 
   const getStatusBadgeVariant = (status: string | undefined): "default" | "secondary" | "destructive" | "outline" => {
     switch (status) {
@@ -66,16 +82,14 @@ export function HistoryModal({ isOpen, onClose, sessions, portName }: HistoryMod
               </TableRow>
             </TableHeader>
             <TableBody>
-              {sessionList.length > 0 ? (
-                sessionList.map((session) => (
+              {formattedSessions.length > 0 ? (
+                formattedSessions.map((session) => (
                   <TableRow key={session.id}>
                     <TableCell>
-                      {new Date(session.startTime).toLocaleString()}
+                      {session.formattedStartTime}
                     </TableCell>
                     <TableCell>
-                      {session.endTime
-                        ? new Date(session.endTime).toLocaleString()
-                        : 'In Progress'}
+                      {session.formattedEndTime}
                     </TableCell>
                     <TableCell>
                       <Badge variant={getStatusBadgeVariant(session.status)} className="capitalize">{session.status}</Badge>
