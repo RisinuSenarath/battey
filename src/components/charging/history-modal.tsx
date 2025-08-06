@@ -8,16 +8,15 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import type { Session } from '@/types';
 import { Badge } from '@/components/ui/badge';
+import { LiveChart } from './live-chart';
 
 interface HistoryModalProps {
   isOpen: boolean;
@@ -68,44 +67,34 @@ export function HistoryModal({ isOpen, onClose, sessions, portName }: HistoryMod
         <DialogHeader>
           <DialogTitle className="font-headline">{portName} - Session History</DialogTitle>
           <DialogDescription>
-            Review past charging and discharging sessions.
+            Review past charging and discharging sessions. Click a session to see its graph.
           </DialogDescription>
         </DialogHeader>
-        <ScrollArea className="h-[400px] rounded-md border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Start Time</TableHead>
-                <TableHead>End Time</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Battery Type</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {formattedSessions.length > 0 ? (
-                formattedSessions.map((session) => (
-                  <TableRow key={session.id}>
-                    <TableCell>
-                      {session.formattedStartTime}
-                    </TableCell>
-                    <TableCell>
-                      {session.formattedEndTime}
-                    </TableCell>
-                    <TableCell>
+        <ScrollArea className="h-[500px] rounded-md border">
+          <Accordion type="single" collapsible className="w-full p-4">
+            {formattedSessions.length > 0 ? (
+              formattedSessions.map((session) => (
+                <AccordionItem value={session.id} key={session.id}>
+                  <AccordionTrigger>
+                    <div className="flex justify-between items-center w-full pr-4">
+                      <div className="flex flex-col text-left">
+                        <span className="font-semibold">{session.formattedStartTime}</span>
+                        <span className="text-sm text-muted-foreground">{session.batteryType}</span>
+                      </div>
                       <Badge variant={getStatusBadgeVariant(session.status)} className="capitalize">{session.status}</Badge>
-                    </TableCell>
-                    <TableCell>{session.batteryType}</TableCell>
-                  </TableRow>
-                ))
-              ) : (
-                <TableRow>
-                  <TableCell colSpan={4} className="h-24 text-center">
-                    No historical sessions found.
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
+                    </div>
+                  </AccordionTrigger>
+                  <AccordionContent>
+                    <LiveChart data={session.logs} />
+                  </AccordionContent>
+                </AccordionItem>
+              ))
+            ) : (
+              <div className="text-center text-muted-foreground p-8">
+                No historical sessions found.
+              </div>
+            )}
+          </Accordion>
         </ScrollArea>
       </DialogContent>
     </Dialog>
