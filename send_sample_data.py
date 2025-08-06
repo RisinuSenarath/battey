@@ -8,7 +8,7 @@ from firebase_admin import credentials, db
 
 def main():
     """
-    Sends sample charging data for port_1 to the Firebase Realtime Database.
+    Sends sample charging data for port_3 to the Firebase Realtime Database.
     """
     # --- Configuration ---
     # Load environment variables from .env file
@@ -42,7 +42,7 @@ def main():
         return
 
     # --- Data Simulation ---
-    port_id = "port_1"
+    port_id = "port_3"
     port_ref = db.reference(f'ports/{port_id}')
     print(f"Targeting port: {port_id}")
 
@@ -55,7 +55,7 @@ def main():
         'startTime': start_timestamp,
         'endTime': None,
         'status': 'charging',
-        'batteryType': 'Li-Ion',
+        'batteryType': 'LiPo',
         'currentVoltage': 0.0,
         'currentCurrent': 0.0,
         'logs': {}
@@ -65,17 +65,18 @@ def main():
 
     # 2. Set this new session as the current session for the port
     port_ref.update({
-        'name': 'Port 1',
+        'name': 'Port 3',
         'currentSessionId': session_id
     })
     print(f"Set '{session_id}' as the current session for {port_id}.")
 
-    # 3. Send a few log entries to simulate charging
-    print("Simulating live charging data for 30 seconds...")
+    # 3. Send log entries to simulate charging
+    print(f"Simulating live charging data for '{port_id}'. Press Ctrl+C to stop.")
     try:
-        for i in range(6):
-            voltage = 3.7 + (i * 0.08) + (random.uniform(-0.02, 0.02))
-            current = 1.2 + (random.uniform(-0.1, 0.1))
+        while True:
+            voltage = round(random.uniform(3.7, 4.2), 2)
+            current = round(random.uniform(1.0, 1.5), 2)
+            log_timestamp = int(time.time() * 1000)
             
             # Update the 'live' stats in the session
             session_ref.update({
@@ -84,7 +85,6 @@ def main():
             })
 
             # Add a new log entry
-            log_timestamp = int(time.time() * 1000)
             log_entry = {
                 'voltage': voltage,
                 'current': current,
@@ -92,26 +92,19 @@ def main():
             }
             session_ref.child('logs').child(str(log_timestamp)).set(log_entry)
             
-            print(f"  > Sent log: V={voltage:.2f}V, A={current:.2f}A")
+            print(f"[{time.strftime('%H:%M:%S')}] Sent -> V: {voltage}V | A: {current}A")
             time.sleep(5)
             
-        # 4. Mark the session as completed
+    except KeyboardInterrupt:
+        # 4. Mark the session as completed on exit
+        end_time = int(time.time() * 1000)
         session_ref.update({
             'status': 'completed',
-            'endTime': int(time.time() * 1000)
+            'endTime': end_time
         })
         # Clear the current session for the port
         port_ref.update({'currentSessionId': None})
-        print("Charging simulation complete. Session marked as 'completed'.")
-
-    except KeyboardInterrupt:
-        print("\nSimulation stopped by user.")
-        session_ref.update({
-            'status': 'error',
-            'endTime': int(time.time() * 1000)
-        })
-        port_ref.update({'currentSessionId': None})
-        print("Session marked as 'error'.")
+        print(f"\nCharging simulation complete. Session '{session_id}' marked as 'completed'.")
 
 
 if __name__ == '__main__':
