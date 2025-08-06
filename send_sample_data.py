@@ -19,7 +19,9 @@ def main():
     SERVICE_ACCOUNT_KEY_PATH = 'serviceAccountKey.json'
 
     # Get the Database URL from environment variables
-    DATABASE_URL = os.getenv('NEXT_PUBLIC_FIREBASE_DATABASE_URL')
+    PROJECT_ID = os.getenv('NEXT_PUBLIC_FIREBASE_PROJECT_ID')
+    DATABASE_URL = f'https://{PROJECT_ID}-default-rtdb.firebaseio.com/'
+
 
     if not DATABASE_URL:
         print("Error: NEXT_PUBLIC_FIREBASE_DATABASE_URL not found in .env file.")
