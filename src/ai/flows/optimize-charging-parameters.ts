@@ -41,7 +41,7 @@ Port Name: {{{portName}}}
 Battery Type: {{{batteryType}}}
 Historical Charging Data: {{{historicalChargingData}}}
 
-Based on this information, suggest the optimal charging voltage and current, and explain your reasoning.  The response must be valid JSON conforming to the schema for OptimizeChargingParametersOutputSchema.  The suggestedVoltage must be in volts and the suggestedCurrent must be in amps. Do not include units in the JSON.
+Based on this information, suggest the optimal charging voltage and current, and explain your reasoning. The suggestedVoltage must be in volts and the suggestedCurrent must be in amps. Do not include units in the JSON.
 `,
 });
 
