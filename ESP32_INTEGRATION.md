@@ -1,17 +1,8 @@
 # Integrating an ESP32 with the ChargeTrack Application
 
-This guide will walk you through setting up an ESP32 to send charging data to your Firebase Realtime Database, which will then be displayed in the ChargeTrack web application.
+This guide will walk you through setting up an ESP32 to send charging data to your Firebase Realtime Database using your PC as a bridge.
 
-We will cover two methods:
-
-1.  **Method A: Using PC as a Bridge (Recommended for Development)**: The ESP32 sends data over USB to a Python script on your computer, and the script sends it to Firebase. This is great for testing without needing to configure WiFi on the ESP32.
-2.  **Method B: Direct WiFi Connection**: The ESP32 connects directly to your WiFi network to send data to Firebase. This is for a standalone deployment.
-
----
-
-## Method A: Using PC as a Bridge
-
-In this setup, the ESP32 doesn't need WiFi credentials. It will generate data and print it over the USB serial connection. A Python script on your PC will read this data and upload it to Firebase.
+In this setup, the ESP32 sends data over its USB serial connection to a Python script on your computer, and that script sends the data to Firebase. This is great for development and testing as it simplifies the ESP32 code significantly.
 
 ### 1. Prerequisites
 
@@ -19,15 +10,15 @@ In this setup, the ESP32 doesn't need WiFi credentials. It will generate data an
 -   [Arduino IDE](https://www.arduino.cc/en/software) installed.
 -   [ESP32 board support](https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html) installed in the Arduino IDE.
 -   Python 3 installed on your PC.
--   The `pyserial` and `firebase-admin` Python libraries installed:
+-   The `pyserial`, `firebase-admin`, and `python-dotenv` Python libraries installed:
     ```bash
     pip install pyserial firebase-admin python-dotenv
     ```
 -   Your `serviceAccountKey.json` file in the project root.
 
-### 2. ESP32 Code (Serial Output)
+### 2. Simplified ESP32 Code (Serial Output)
 
-Upload the following code to your ESP32. It simply generates data and prints it as JSON to the serial port.
+Upload the following simplified code to your ESP32. It generates data and prints it as JSON to the serial port. It does not require any WiFi or Firebase libraries.
 
 ```cpp
 #include <Arduino.h>
@@ -193,170 +184,8 @@ if __name__ == '__main__':
 
 ### 4. How to Run
 
-1.  Upload the Arduino sketch to your ESP32.
+1.  Upload the simplified Arduino sketch to your ESP32.
 2.  Open the Arduino Serial Monitor to ensure the ESP32 is printing JSON data.
 3.  Close the Arduino Serial Monitor (this is important, as only one program can use the serial port at a time).
 4.  Run the Python script from your terminal: `python serial_to_firebase.py`
 5.  Open your ChargeTrack web application. You should see "Port 3" become active and data streaming in.
-
----
-
-## Method B: Direct WiFi Connection
-
-This method is for when you want the ESP32 to work as a standalone device.
-
-### 1. Arduino Library Installation
-
-You'll need a library to communicate with Firebase from your ESP32. We'll use the `Firebase-ESP-Client` library.
-
-1.  Open the Arduino IDE.
-2.  Go to **Sketch** -> **Include Library** -> **Manage Libraries...**
-3.  Search for "Firebase-ESP-Client" and install the library by **Mobizt**.
-
-### 2. Firebase Authentication
-
-For an embedded device, it's best to use a **Database Secret** to authenticate with Firebase.
-
-1.  Go to your [Firebase Console](https://console.firebase.google.com/).
-2.  Select your project (`chargetrack-mv5is`).
-3.  Navigate to **Project Settings** (the gear icon) > **Service accounts**.
-4.  Select the **Database secrets** tab.
-5.  Hover over the hidden secret and click **Show** to reveal your database secret. Copy this value. **Treat this secret like a password and do not share it publicly.**
-
-### 3. ESP32 Code
-
-Here is a complete example sketch for your ESP32. You will need to fill in your WiFi credentials and the Database Secret.
-
--   **`WIFI_SSID`**: Your WiFi network name.
--   **`WIFI_PASSWORD`**: Your WiFi password.
--   **`FIREBASE_SECRET`**: The database secret you copied from the Firebase console.
-
-```cpp
-#include <Arduino.h>
-#include <WiFi.h>
-#include <Firebase_ESP_Client.h>
-
-// 1. Wifi Credentials
-#define WIFI_SSID "YOUR_WIFI_SSID"
-#define WIFI_PASSWORD "YOUR_WIFI_PASSWORD"
-
-// 2. Firebase Project Configuration
-#define FIREBASE_HOST "chargetrack-mv5is-default-rtdb.asia-southeast1.firebasedatabase.app"
-#define FIREBASE_SECRET "YOUR_DATABASE_SECRET"
-
-// Firebase data objects
-FirebaseData fbdo;
-FirebaseAuth auth;
-FirebaseConfig config;
-
-// Port ID on the ESP32
-const char* portId = "port_3"; // Example: Corresponds to "Port 3" in the app
-
-// Function to connect to WiFi
-void connectWifi() {
-  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
-  Serial.print("Connecting to Wi-Fi");
-  while (WiFi.status() != WL_CONNECTED) {
-    Serial.print(".");
-    delay(300);
-  }
-  Serial.println();
-  Serial.print("Connected with IP: ");
-  Serial.println(WiFi.localIP());
-  Serial.println();
-}
-
-void setup() {
-  Serial.begin(115200);
-  connectWifi();
-
-  // Assign the project host and secret
-  config.host = FIREBASE_HOST;
-  config.signer.tokens.legacy_token = FIREBASE_SECRET;
-
-  // Initialize Firebase
-  Firebase.begin(&config, &auth);
-  Firebase.reconnectWiFi(true);
-
-  Serial.println("Firebase Initialized");
-
-  // --- Create a new Charging Session on Startup ---
-  // This part simulates starting a new session when the device boots up.
-  // In a real application, this would be triggered by connecting a battery.
-
-  FirebaseJson sessionData;
-  unsigned long startTime = millis(); // Using millis() for simplicity
-  String sessionId = "session_" + String(startTime);
-  
-  sessionData.set("startTime", String(startTime));
-  sessionData.set("endTime", "null"); // 'null' as a string for JSON
-  sessionData.set("status", "charging");
-  sessionData.set("batteryType", "LiPo");
-  sessionData.set("currentVoltage", "0.00");
-  sessionData.set("currentCurrent", "0.00");
-
-  String sessionPath = "ports/" + String(portId) + "/sessions/" + sessionId;
-  
-  Serial.printf("Creating new session: %s\n", sessionId.c_str());
-  if (Firebase.RTDB.setJSON(&fbdo, sessionPath.c_str(), &sessionData)) {
-    Serial.println("Session created successfully.");
-    // Update the currentSessionId for the port
-    String currentSessionPath = "ports/" + String(portId) + "/currentSessionId";
-    if(Firebase.RTDB.setString(&fbdo, currentSessionPath.c_str(), sessionId)){
-       Serial.println("Set current session ID successfully.");
-    } else {
-       Serial.printf("Failed to set current session ID: %s\n", fbdo.errorReason().c_str());
-    }
-  } else {
-    Serial.printf("Failed to create session: %s\n", fbdo.errorReason().c_str());
-  }
-}
-
-void loop() {
-  // --- Simulate Sending Live Data ---
-  // This will send a new log entry every 5 seconds.
-
-  // Get current session ID to know where to write logs
-  String currentSessionPath = "ports/" + String(portId) + "/currentSessionId";
-  if (Firebase.RTDB.getString(&fbdo, currentSessionPath.c_str())) {
-      String sessionId = fbdo.stringData();
-      if(sessionId != "null" && sessionId.length() > 0) {
-        
-        // Generate some random data for voltage and current
-        float voltage = 3.7 + (random(0, 50) / 100.0); // 3.70V - 4.20V
-        float current = 1.0 + (random(0, 50) / 100.0); // 1.00A - 1.50A
-
-        // Create a JSON object for the log entry
-        FirebaseJson logEntry;
-        String logTimestamp = String(millis());
-        logEntry.set("voltage", String(voltage, 2));
-        logEntry.set("current", String(current, 2));
-        logEntry.set("cycle", "charging");
-
-        // Construct the path to the logs for the current session
-        String logPath = "ports/" + String(portId) + "/sessions/" + sessionId + "/logs/" + logTimestamp;
-
-        // Send the log data
-        Serial.printf("Sending log to %s -> V: %.2f, A: %.2f\n", sessionId.c_str(), voltage, current);
-        if (!Firebase.RTDB.setJSON(&fbdo, logPath.c_str(), &logEntry)) {
-            Serial.printf("Failed to send log: %s\n", fbdo.errorReason().c_str());
-        }
-
-        // Also update the current values in the session object for the live stats
-        String voltagePath = "ports/" + String(portId) + "/sessions/" + sessionId + "/currentVoltage";
-        Firebase.RTDB.setFloat(&fbdo, voltagePath.c_str(), voltage);
-
-        String currentPath = "ports/" + String(portId) + "/sessions/" + sessionId + "/currentCurrent";
-        Firebase.RTDB.setFloat(&fbdo, currentPath.c_str(), current);
-
-      } else {
-        Serial.println("No active session ID found.");
-      }
-  } else {
-     Serial.printf("Failed to get current session ID: %s\n", fbdo.errorReason().c_str());
-  }
-
-
-  delay(5000); // Wait 5 seconds before sending the next update
-}
-```
