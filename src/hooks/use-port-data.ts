@@ -12,14 +12,6 @@ export function usePortData(portId: string) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    // A mock timeout to demonstrate loading, as a placeholder DB won't have data.
-    const timer = setTimeout(() => {
-        if (loading) {
-            setLoading(false);
-        }
-    }, 2000);
-
-
     const portRef = ref(database, `ports/${portId}`);
     
     const unsubscribe = onValue(portRef, (snapshot) => {
@@ -40,17 +32,15 @@ export function usePortData(portId: string) {
         setCurrentSession(null);
         setHistoricalSessions({});
       }
+      // Data has been loaded (or we've confirmed it doesn't exist), so stop loading.
       setLoading(false);
-      clearTimeout(timer);
     }, (err) => {
       console.error(err);
       setError('Failed to fetch port data. Ensure Firebase config is correct and you have permission.');
       setLoading(false);
-      clearTimeout(timer);
     });
 
     return () => {
-        clearTimeout(timer);
         unsubscribe();
     }
   }, [portId]);
