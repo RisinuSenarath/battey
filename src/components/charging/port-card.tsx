@@ -107,14 +107,14 @@ export function PortCard({ portId, portName }: PortCardProps) {
               <Zap className="h-6 w-6 text-muted-foreground" />
               <div className="flex-1">
                 <p className="text-sm text-muted-foreground">Voltage</p>
-                <strong className="font-mono text-xl">{currentSession?.currentVoltage.toFixed(2) ?? '0.00'} V</strong>
+                <strong className="font-mono text-xl">{Number(currentSession?.currentVoltage).toFixed(2) ?? '0.00'} V</strong>
               </div>
             </div>
             <div className="flex items-center gap-2 p-3 rounded-lg bg-card border">
               <Waves className="h-6 w-6 text-muted-foreground" />
                <div className="flex-1">
                 <p className="text-sm text-muted-foreground">Current</p>
-                <strong className="font-mono text-xl">{currentSession?.currentCurrent.toFixed(2) ?? '0.00'} A</strong>
+                <strong className="font-mono text-xl">{Number(currentSession?.currentCurrent).toFixed(2) ?? '0.00'} A</strong>
               </div>
             </div>
           </div>
