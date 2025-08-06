@@ -40,9 +40,11 @@ def main():
     # --- Firebase Initialization ---
     try:
         cred = credentials.Certificate(SERVICE_ACCOUNT_KEY_PATH)
-        firebase_admin.initialize_app(cred, {
-            'databaseURL': DATABASE_URL
-        })
+        # Check if the app is already initialized to prevent errors on re-runs
+        if not firebase_admin._apps:
+            firebase_admin.initialize_app(cred, {
+                'databaseURL': DATABASE_URL
+            })
         print("Successfully initialized Firebase Admin SDK.")
     except Exception as e:
         print(f"Error initializing Firebase Admin SDK: {e}")
