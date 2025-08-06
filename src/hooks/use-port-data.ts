@@ -15,6 +15,7 @@ export function usePortData(portId: string) {
     const portRef = ref(database, `ports/${portId}`);
     
     const unsubscribe = onValue(portRef, (snapshot) => {
+      setLoading(true);
       if (snapshot.exists()) {
         const data = snapshot.val() as Port;
         setPortData(data);
@@ -32,7 +33,6 @@ export function usePortData(portId: string) {
         setCurrentSession(null);
         setHistoricalSessions({});
       }
-      // Data has been loaded (or we've confirmed it doesn't exist), so stop loading.
       setLoading(false);
     }, (err) => {
       console.error(err);

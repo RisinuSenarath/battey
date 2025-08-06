@@ -17,7 +17,7 @@ interface PortCardProps {
 }
 
 export function PortCard({ portId, portName }: PortCardProps) {
-  const { currentSession, historicalSessions, loading, error } = usePortData(portId);
+  const { portData, currentSession, historicalSessions, loading, error } = usePortData(portId);
   const { toast } = useToast();
   const [historyModalOpen, setHistoryModalOpen] = useState(false);
   const [optimizationModalOpen, setOptimizationModalOpen] = useState(false);
@@ -32,8 +32,23 @@ export function PortCard({ portId, portName }: PortCardProps) {
     }
   }, [error, toast]);
 
-  const formattedStartDate = currentSession?.startTime
-    ? new Date(currentSession.startTime).toLocaleString()
+  const getSessionStartTime = (): number | null => {
+    if (currentSession?.startTime) {
+      return currentSession.startTime;
+    }
+    if (portData?.currentSessionId) {
+      // Fallback to extracting timestamp from session ID, e.g., "session_py_1720498800000" or "session_1720498800000"
+      const match = portData.currentSessionId.match(/_(\d+)$/);
+      if (match && match[1]) {
+        return parseInt(match[1], 10);
+      }
+    }
+    return null;
+  };
+
+  const startTime = getSessionStartTime();
+  const formattedStartDate = startTime
+    ? new Date(startTime).toLocaleString()
     : 'No active session. Connect a battery to start.';
 
 
