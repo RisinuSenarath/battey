@@ -31,7 +31,7 @@ export function OptimizationModal({ isOpen, onClose, session, portName }: Optimi
     setResult(null);
     try {
       const historicalDataString = Object.entries(session.logs || {})
-        .map(([ts, data]) => `${ts},${data.voltage.toFixed(4)},${data.current.toFixed(4)},${data.cycle}`)
+        .map(([ts, data]) => `${ts},${Number(data.voltage).toFixed(4)},${Number(data.current).toFixed(4)},${data.cycle}`)
         .join('\n');
 
       if (!historicalDataString) {
