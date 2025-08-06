@@ -28,11 +28,10 @@ For an embedded device like an ESP32, it's best to use a **Database Secret** to 
 
 ## 4. ESP32 Code
 
-Here is a complete example sketch for your ESP32. You will need to fill in your WiFi credentials, Firebase Host, and the Database Secret you just copied.
+Here is a complete example sketch for your ESP32. You will need to fill in your WiFi credentials, and the Database Secret you just copied. The Firebase Host has been set to the correct regional URL for your project.
 
 -   **`WIFI_SSID`**: Your WiFi network name.
 -   **`WIFI_PASSWORD`**: Your WiFi password.
--   **`FIREBASE_HOST`**: Your project's database URL.
 -   **`FIREBASE_SECRET`**: The database secret you copied from the Firebase console.
 
 ```cpp
@@ -45,7 +44,7 @@ Here is a complete example sketch for your ESP32. You will need to fill in your 
 #define WIFI_PASSWORD "YOUR_WIFI_PASSWORD"
 
 // 2. Firebase Project Configuration
-// IMPORTANT: Make sure this matches the URL from your Firebase project, especially the region.
+// IMPORTANT: This is the correct regional URL for your database.
 #define FIREBASE_HOST "chargetrack-mv5is-default-rtdb.asia-southeast1.firebasedatabase.app"
 #define FIREBASE_SECRET "YOUR_DATABASE_SECRET"
 
@@ -171,9 +170,9 @@ void loop() {
 
 1.  **`setup()`**:
     -   Connects to your WiFi network.
-    -   Initializes the connection to your Firebase project using the host and secret.
-    -   Creates a *new session* object under `ports/<your_port_id>/sessions/`.
-    -   It then sets the `currentSessionId` for that port to the ID of the newly created session. This is how the web app knows which session is currently active.
+    -   Initializes the connection to your Firebase project using the correct regional host and your database secret.
+    -   Creates a *new session* object under `ports/port_3/sessions/`.
+    -   It then sets the `currentSessionId` for `port_3` to the ID of the newly created session. This is how the web app knows which session is currently active for that port.
 
 2.  **`loop()`**:
     -   Every 5 seconds, it fetches the `currentSessionId`.
