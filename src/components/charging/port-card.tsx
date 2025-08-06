@@ -21,8 +21,7 @@ export function PortCard({ portId, portName }: PortCardProps) {
   const { toast } = useToast();
   const [historyModalOpen, setHistoryModalOpen] = useState(false);
   const [optimizationModalOpen, setOptimizationModalOpen] = useState(false);
-  const [formattedStartDate, setFormattedStartDate] = useState('');
-
+  
   useEffect(() => {
     if (error) {
         toast({
@@ -33,13 +32,9 @@ export function PortCard({ portId, portName }: PortCardProps) {
     }
   }, [error, toast]);
 
-  useEffect(() => {
-    if (currentSession?.startTime) {
-      setFormattedStartDate(new Date(currentSession.startTime).toLocaleString());
-    } else {
-      setFormattedStartDate('');
-    }
-  }, [currentSession?.startTime]);
+  const formattedStartDate = currentSession?.startTime
+    ? new Date(currentSession.startTime).toLocaleString()
+    : 'No active session. Connect a battery to start.';
 
 
   const getStatusBadgeVariant = (status: string | undefined): "default" | "secondary" | "destructive" | "outline" => {
