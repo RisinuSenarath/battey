@@ -36,6 +36,15 @@ interface FormattedSession extends Session {
   formattedEndTime: string;
 }
 
+// Helper function to safely format a timestamp
+const formatTimestamp = (timestamp: number | null | undefined, defaultString: string): string => {
+  if (typeof timestamp === 'number' && !isNaN(timestamp)) {
+    return new Date(timestamp).toLocaleString();
+  }
+  return defaultString;
+};
+
+
 export function HistoryModal({ isOpen, onClose, sessions, portName }: HistoryModalProps) {
   const [formattedSessions, setFormattedSessions] = useState<FormattedSession[]>([]);
   const chartRefs = useRef<Record<string, HTMLDivElement | null>>({});
@@ -46,8 +55,10 @@ export function HistoryModal({ isOpen, onClose, sessions, portName }: HistoryMod
         .map(([id, session]) => ({
           id,
           ...session,
-          formattedStartTime: session.startTime ? new Date(session.startTime).toLocaleString() : 'N/A',
-          formattedEndTime: session.endTime ? new Date(session.endTime).toLocaleString() : 'In Progress',
+          formattedStartTime: formatTimestamp(session.startTime, 'N/A'),
+          formattedEndTime: session.status === 'completed' 
+              ? formatTimestamp(session.endTime, 'Completed') 
+              : 'In Progress',
         }))
         .sort((a, b) => (b.startTime || 0) - (a.startTime || 0));
       setFormattedSessions(sessionList);
@@ -121,7 +132,7 @@ export function HistoryModal({ isOpen, onClose, sessions, portName }: HistoryMod
 
     logData.forEach(log => {
       const logRow = [
-        new Date(log.timestamp).toLocaleString(),
+        formatTimestamp(log.timestamp, 'N/A'),
         Number(log.voltage).toFixed(2),
         Number(log.current).toFixed(2),
         log.cycle || 'N/A',
