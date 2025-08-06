@@ -1,5 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
 import {
   Dialog,
   DialogContent,
@@ -13,10 +15,12 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
+import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import type { Session } from '@/types';
+import type { Session, LogEntry } from '@/types';
 import { Badge } from '@/components/ui/badge';
 import { LiveChart } from './live-chart';
+import { Download } from 'lucide-react';
 
 interface HistoryModalProps {
   isOpen: boolean;
@@ -61,13 +65,59 @@ export function HistoryModal({ isOpen, onClose, sessions, portName }: HistoryMod
     }
   };
 
+  const generatePdf = (session: FormattedSession) => {
+    const doc = new jsPDF();
+
+    // Title
+    doc.setFontSize(20);
+    doc.text('Charging Session Report', 14, 22);
+
+    // Session Info
+    doc.setFontSize(12);
+    doc.text(`Port: ${portName}`, 14, 32);
+    doc.text(`Session ID: ${session.id}`, 14, 38);
+    doc.text(`Battery Type: ${session.batteryType}`, 14, 44);
+    doc.text(`Start Time: ${session.formattedStartTime}`, 14, 50);
+    doc.text(`End Time: ${session.formattedEndTime}`, 14, 56);
+    doc.text(`Status: ${session.status}`, 14, 62);
+
+    // Logs Table
+    const tableColumn = ["Timestamp", "Voltage (V)", "Current (A)", "Cycle"];
+    const tableRows: (string | number)[][] = [];
+
+    const logData = Object.entries(session.logs || {})
+      .map(([timestamp, values]) => ({
+          timestamp: parseInt(timestamp, 10),
+          ...values
+      }))
+      .sort((a, b) => a.timestamp - b.timestamp);
+
+    logData.forEach(log => {
+      const logRow = [
+        new Date(log.timestamp).toLocaleString(),
+        log.voltage.toFixed(2),
+        log.current.toFixed(2),
+        log.cycle,
+      ];
+      tableRows.push(logRow);
+    });
+
+    autoTable(doc, {
+      head: [tableColumn],
+      body: tableRows,
+      startY: 70,
+    });
+
+    doc.save(`session-report-${session.id}.pdf`);
+  }
+
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[700px]">
         <DialogHeader>
           <DialogTitle className="font-headline">{portName} - Session History</DialogTitle>
           <DialogDescription>
-            Review past charging and discharging sessions. Click a session to see its graph.
+            Review past charging and discharging sessions. Click a session to see its graph or download a report.
           </DialogDescription>
         </DialogHeader>
         <ScrollArea className="h-[500px] rounded-md border">
@@ -86,6 +136,12 @@ export function HistoryModal({ isOpen, onClose, sessions, portName }: HistoryMod
                   </AccordionTrigger>
                   <AccordionContent>
                     <LiveChart data={session.logs} />
+                    <div className="mt-4 flex justify-end">
+                      <Button variant="outline" onClick={() => generatePdf(session)}>
+                        <Download className="mr-2" />
+                        Download PDF
+                      </Button>
+                    </div>
                   </AccordionContent>
                 </AccordionItem>
               ))
