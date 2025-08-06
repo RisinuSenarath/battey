@@ -1,9 +1,11 @@
 import { BatteryCharging } from 'lucide-react';
+import Image from 'next/image';
 
 export default function Header() {
   return (
-    <header className="sticky top-0 flex h-16 items-center gap-4 border-b bg-card px-4 md:px-6 z-10">
-      <nav className="flex-col gap-6 text-lg font-medium md:flex md:flex-row md:items-center md:gap-5 md:text-sm lg:gap-6">
+    <header className="sticky top-0 flex h-16 items-center justify-between border-b bg-card px-4 md:px-6 z-10">
+      {/* Left section */}
+      <nav className="flex items-center gap-5 text-lg font-medium">
         <a
           href="/"
           className="flex items-center gap-2 text-lg font-semibold md:text-base"
@@ -12,6 +14,20 @@ export default function Header() {
           <span className="font-headline text-primary-foreground">ChargeTrack</span>
         </a>
       </nav>
+
+      {/* Center section */}
+      <div className="flex-1 flex justify-center">
+        <Image
+          src="https://res.cloudinary.com/dujzbjvig/image/upload/v1754471179/20250806_1432_Green_Modern_Logo_remix_01k1z9rxfbfh1tehqngjr9jmf2_rjuc6q.png"
+          alt="App Logo"
+          width={40}
+          height={40}
+          className="object-contain"
+        />
+      </div>
+
+      {/* Right section (placeholder for spacing) */}
+      <div className="w-auto" style={{ minWidth: '150px' }}></div>
     </header>
   );
 }
