@@ -21,7 +21,6 @@ const chartConfig = {
   },
 } satisfies ChartConfig;
   
-
 export function LiveChart({ data }: LiveChartProps) {
     const [isClient, setIsClient] = useState(false);
 
@@ -49,68 +48,70 @@ export function LiveChart({ data }: LiveChartProps) {
   }
 
   return (
-    <ChartContainer config={chartConfig} className="min-h-[300px] w-full">
-      <LineChart
-        accessibilityLayer
-        data={chartData}
-        margin={{
-          left: 12,
-          right: 12,
-          top: 5
-        }}
-      >
-        <CartesianGrid vertical={false} strokeDasharray="3 3" />
-        <XAxis
-          dataKey="timestamp"
-          tickLine={false}
-          axisLine={false}
-          tickMargin={8}
-          tickFormatter={(value) => new Date(value).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-        />
-        <YAxis
-          yAxisId="left"
-          tickLine={false}
-          axisLine={false}
-          tickMargin={8}
-          tickCount={6}
-          unit="V"
-          domain={['auto', 'auto']}
-        />
-        <YAxis
-          orientation="right"
-          yAxisId="right"
-          tickLine={false}
-          axisLine={false}
-          tickMargin={8}
-          tickCount={6}
-          unit="A"
-          domain={['auto', 'auto']}
-        />
-        <ChartTooltip
-          cursor={true}
-          content={<ChartTooltipContent
-            indicator="line"
-            hideLabel={true}
-          />}
-        />
-        <ChartLegend content={<ChartLegendContent />} />
-        <Line
-          dataKey="voltage"
-          type="monotone"
-          stroke="var(--color-voltage)"
-          strokeWidth={2}
-          dot={false}
-          yAxisId="left"
-        />
-        <Line
-          dataKey="current"
-          type="monotone"
-          stroke="var(--color-current)"
-          strokeWidth={2}
-          dot={false}
-          yAxisId="right"
-        />
-      </LineChart>
-    </ChartContainer>
+    <div className="w-full aspect-video">
+      <ChartContainer config={chartConfig}>
+        <LineChart
+          accessibilityLayer
+          data={chartData}
+          margin={{
+            left: 12,
+            right: 12,
+            top: 5
+          }}
+        >
+          <CartesianGrid vertical={false} strokeDasharray="3 3" />
+          <XAxis
+            dataKey="timestamp"
+            tickLine={false}
+            axisLine={false}
+            tickMargin={8}
+            tickFormatter={(value) => new Date(value).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+          />
+          <YAxis
+            yAxisId="left"
+            tickLine={false}
+            axisLine={false}
+            tickMargin={8}
+            tickCount={6}
+            unit="V"
+            domain={['auto', 'auto']}
+          />
+          <YAxis
+            orientation="right"
+            yAxisId="right"
+            tickLine={false}
+            axisLine={false}
+            tickMargin={8}
+            tickCount={6}
+            unit="A"
+            domain={['auto', 'auto']}
+          />
+          <ChartTooltip
+            cursor={true}
+            content={<ChartTooltipContent
+              indicator="line"
+              hideLabel={true}
+            />}
+          />
+          <ChartLegend content={<ChartLegendContent />} />
+          <Line
+            dataKey="voltage"
+            type="monotone"
+            stroke="var(--color-voltage)"
+            strokeWidth={2}
+            dot={false}
+            yAxisId="left"
+          />
+          <Line
+            dataKey="current"
+            type="monotone"
+            stroke="var(--color-current)"
+            strokeWidth={2}
+            dot={false}
+            yAxisId="right"
+          />
+        </LineChart>
+      </ChartContainer>
+    </div>
   );
 }
