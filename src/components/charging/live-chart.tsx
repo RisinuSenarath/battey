@@ -21,14 +21,14 @@ const chartConfig = {
   },
 } satisfies ChartConfig;
 
-// Helper function to safely format a timestamp, same as in history-modal
-const formatTimestamp = (timestamp: number | string | null | undefined): string => {
+// Helper function to safely format a timestamp
+const formatTimestampForTooltip = (timestamp: unknown): string => {
     const numTimestamp = Number(timestamp);
     if (typeof numTimestamp === 'number' && !isNaN(numTimestamp) && numTimestamp > 0) {
       return new Date(numTimestamp).toLocaleString();
     }
     return 'Invalid Date';
-  };
+};
   
 
 export function LiveChart({ data }: LiveChartProps) {
@@ -99,7 +99,7 @@ export function LiveChart({ data }: LiveChartProps) {
           cursor={true}
           content={<ChartTooltipContent
             indicator="line"
-            labelFormatter={(label) => formatTimestamp(label)}
+            labelFormatter={(label) => formatTimestampForTooltip(label)}
           />}
         />
         <ChartLegend content={<ChartLegendContent />} />
