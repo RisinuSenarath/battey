@@ -12,6 +12,7 @@ export interface Session {
   logs: Record<string, LogEntry>;
   currentVoltage: number;
   currentCurrent: number;
+  notes?: string;
 }
 
 export interface Port {

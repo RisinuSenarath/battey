@@ -1,8 +1,10 @@
 'use client';
 import { useState, useEffect } from 'react';
-import { ref, onValue } from 'firebase/database';
+import { ref, onValue, update } from 'firebase/database';
 import { database } from '@/lib/firebase';
 import type { Port, Session } from '@/types';
+
+const STALE_SESSION_TIMEOUT = 5 * 60 * 1000; // 5 minutes
 
 export function usePortData(portId: string) {
   const [portData, setPortData] = useState<Port | null>(null);
@@ -21,7 +23,27 @@ export function usePortData(portId: string) {
         setPortData(data);
         
         if (data.currentSessionId && data.sessions && data.sessions[data.currentSessionId]) {
-          setCurrentSession(data.sessions[data.currentSessionId]);
+          const session = data.sessions[data.currentSessionId];
+          setCurrentSession(session);
+
+          // Check for stale session
+          if (session.status === 'charging') {
+            const logTimestamps = session.logs ? Object.keys(session.logs).map(Number) : [];
+            const lastLogTime = logTimestamps.length > 0 ? Math.max(...logTimestamps) : session.startTime;
+            
+            if (Date.now() - lastLogTime > STALE_SESSION_TIMEOUT) {
+              console.warn(`Port ${portId} session ${data.currentSessionId} is stale. Closing it.`);
+              const updates: Record<string, unknown> = {};
+              const sessionPath = `ports/${portId}/sessions/${data.currentSessionId}`;
+              updates[`${sessionPath}/status`] = 'completed';
+              updates[`${sessionPath}/endTime`] = Date.now();
+              updates[`${sessionPath}/notes`] = 'Session closed due to inactivity.';
+              updates[`ports/${portId}/currentSessionId`] = null;
+
+              update(ref(database), updates);
+            }
+          }
+
         } else {
           setCurrentSession(null);
         }

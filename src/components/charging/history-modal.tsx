@@ -21,7 +21,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import type { Session, LogEntry } from '@/types';
 import { Badge } from '@/components/ui/badge';
 import { LiveChart } from './live-chart';
-import { Download } from 'lucide-react';
+import { Download, AlertTriangle } from 'lucide-react';
 
 interface HistoryModalProps {
   isOpen: boolean;
@@ -114,8 +114,16 @@ export function HistoryModal({ isOpen, onClose, sessions, portName }: HistoryMod
     doc.text(`Start Time: ${session.formattedStartTime}`, 14, 50);
     doc.text(`End Time: ${session.formattedEndTime}`, 14, 56);
     doc.text(`Status: ${session.status || 'N/A'}`, 14, 62);
+    if(session.notes) {
+      doc.text(`Notes: ${session.notes}`, 14, 68);
+    }
 
-    let tableStartY = 70;
+
+    let tableStartY = 75;
+    if(session.notes) {
+        tableStartY = 81;
+    }
+
 
     // Add chart image if it exists
     if (chartElement) {
@@ -129,8 +137,8 @@ export function HistoryModal({ isOpen, onClose, sessions, portName }: HistoryMod
             const imgWidth = pdfWidth - 28; // with some margin
             const imgHeight = (imgProps.height * imgWidth) / imgProps.width;
             
-            doc.addImage(imgData, 'PNG', 14, 75, imgWidth, imgHeight);
-            tableStartY = 75 + imgHeight + 10;
+            doc.addImage(imgData, 'PNG', 14, tableStartY, imgWidth, imgHeight);
+            tableStartY += imgHeight + 10;
         } catch (error) {
             console.error("Error generating chart canvas:", error);
         }
@@ -191,6 +199,12 @@ export function HistoryModal({ isOpen, onClose, sessions, portName }: HistoryMod
                     </div>
                   </AccordionTrigger>
                   <AccordionContent>
+                    {session.notes && (
+                        <div className="mb-4 flex items-center gap-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-amber-800 text-sm">
+                            <AlertTriangle className="h-5 w-5" />
+                            <p>{session.notes}</p>
+                        </div>
+                    )}
                     <div ref={el => chartRefs.current[session.id] = el}>
                         <LiveChart data={session.logs} />
                     </div>
