@@ -21,6 +21,16 @@ const chartConfig = {
   },
 } satisfies ChartConfig;
 
+// Helper function to safely format a timestamp, same as in history-modal
+const formatTimestamp = (timestamp: number | string | null | undefined): string => {
+    const numTimestamp = Number(timestamp);
+    if (typeof numTimestamp === 'number' && !isNaN(numTimestamp) && numTimestamp > 0) {
+      return new Date(numTimestamp).toLocaleString();
+    }
+    return 'Invalid Date';
+  };
+  
+
 export function LiveChart({ data }: LiveChartProps) {
     const [isClient, setIsClient] = useState(false);
 
@@ -89,13 +99,7 @@ export function LiveChart({ data }: LiveChartProps) {
           cursor={true}
           content={<ChartTooltipContent
             indicator="line"
-            labelFormatter={(label) => {
-              const date = new Date(Number(label));
-              if (!isNaN(date.getTime())) {
-                return date.toLocaleString();
-              }
-              return 'Invalid Date';
-            }}
+            labelFormatter={(label) => formatTimestamp(label)}
           />}
         />
         <ChartLegend content={<ChartLegendContent />} />
