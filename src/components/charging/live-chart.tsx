@@ -22,12 +22,12 @@ const chartConfig = {
 } satisfies ChartConfig;
 
 // Helper function to safely format a timestamp
-const formatTimestampForTooltip = (timestamp: unknown): string => {
+const formatTimeForTooltip = (timestamp: unknown): string => {
     const numTimestamp = Number(timestamp);
     if (typeof numTimestamp === 'number' && !isNaN(numTimestamp) && numTimestamp > 0) {
-      return new Date(numTimestamp).toLocaleString();
+      return new Date(numTimestamp).toLocaleTimeString();
     }
-    return 'Invalid Date';
+    return 'Invalid Time';
 };
   
 
@@ -99,7 +99,7 @@ export function LiveChart({ data }: LiveChartProps) {
           cursor={true}
           content={<ChartTooltipContent
             indicator="line"
-            labelFormatter={(label) => formatTimestampForTooltip(label)}
+            labelFormatter={(label) => formatTimeForTooltip(label)}
           />}
         />
         <ChartLegend content={<ChartLegendContent />} />
