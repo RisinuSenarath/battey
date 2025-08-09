@@ -33,15 +33,15 @@ export function PortCard({ portId, portName }: PortCardProps) {
   }, [error, toast]);
 
   const getSessionStartTime = (): number | null => {
-    if (currentSession?.startTime) {
+    if (currentSession?.startTime && typeof currentSession.startTime === 'number') {
       return currentSession.startTime;
     }
+    // Fallback to extracting timestamp from session ID, e.g., "session_py_1720498800000" or "session_1720498800000"
     if (portData?.currentSessionId) {
-      // Fallback to extracting timestamp from session ID, e.g., "session_py_1720498800000" or "session_1720498800000"
-      const match = portData.currentSessionId.match(/_(\d+)$/);
-      if (match && match[1]) {
-        return parseInt(match[1], 10);
-      }
+        const match = portData.currentSessionId.match(/_(\d+)$/) || portData.currentSessionId.match(/^session_(\d+)$/) || portData.currentSessionId.match(/^(\d+)$/);
+        if (match && match[1]) {
+          return parseInt(match[1], 10);
+        }
     }
     return null;
   };
@@ -57,7 +57,7 @@ export function PortCard({ portId, portName }: PortCardProps) {
       case 'charging':
         return 'default';
       case 'discharging':
-        return 'secondary';
+        return 'destructive';
       case 'completed':
         return 'outline';
       case 'error':

@@ -50,13 +50,9 @@ const getSessionStartTime = (session: Session, sessionId: string): number | null
       return session.startTime;
     }
     // Fallback to extracting timestamp from session ID, e.g., "session_py_1720498800000" or "session_1720498800000"
-    const match = sessionId.match(/_(\d+)$/);
+    const match = sessionId.match(/_(\d+)$/) || sessionId.match(/^session_(\d+)$/) || sessionId.match(/^(\d+)$/);
     if (match && match[1]) {
       return parseInt(match[1], 10);
-    }
-    const simpleMatch = sessionId.match(/^(\d+)$/);
-    if (simpleMatch && simpleMatch[1]) {
-        return parseInt(simpleMatch[1], 10);
     }
     return null;
   };
@@ -67,7 +63,7 @@ export function HistoryModal({ isOpen, onClose, sessions, portName }: HistoryMod
   const chartRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   useEffect(() => {
-    if (isOpen) {
+    if (isOpen && sessions) {
       const sessionList = Object.entries(sessions)
         .map(([id, session]) => {
             const startTime = getSessionStartTime(session, id);
@@ -92,7 +88,7 @@ export function HistoryModal({ isOpen, onClose, sessions, portName }: HistoryMod
       case 'charging':
         return 'default';
       case 'discharging':
-        return 'secondary';
+        return 'destructive';
       case 'completed':
         return 'outline';
       case 'error':
