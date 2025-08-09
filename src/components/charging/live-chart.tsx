@@ -48,7 +48,7 @@ export function LiveChart({ data }: LiveChartProps) {
   }
 
   return (
-    <div className="w-full aspect-video">
+    <div className="h-[300px] w-full">
       <ChartContainer config={chartConfig}>
         <LineChart
           accessibilityLayer
@@ -89,8 +89,8 @@ export function LiveChart({ data }: LiveChartProps) {
           <ChartTooltip
             cursor={true}
             content={<ChartTooltipContent
+              hideLabel
               indicator="line"
-              hideLabel={true}
             />}
           />
           <ChartLegend content={<ChartLegendContent />} />
