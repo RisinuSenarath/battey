@@ -41,15 +41,15 @@ export function LiveChart({ data }: LiveChartProps) {
 
   if (!isClient || chartData.length < 2) {
     return (
-      <div className="flex h-full w-full items-center justify-center rounded-lg border border-dashed text-muted-foreground">
+      <div className="flex h-[300px] w-full items-center justify-center rounded-lg border border-dashed text-muted-foreground">
         Waiting for session data...
       </div>
     );
   }
 
   return (
-    <div className="h-full w-full overflow-x-auto flex-grow">
-      <div className="min-w-[600px] h-full">
+    <div className="overflow-x-auto h-[300px]">
+      <div className="min-w-[600px]">
         <ChartContainer config={chartConfig}>
             <LineChart
             accessibilityLayer

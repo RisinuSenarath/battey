@@ -111,7 +111,7 @@ export function PortCard({ portId, portName }: PortCardProps) {
               : 'No active session. Connect a battery to start.'}
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4 flex flex-col flex-grow">
+        <CardContent className="space-y-4">
           <div className="grid grid-cols-2 gap-4 text-lg">
             <div className="flex items-center gap-2 p-3 rounded-lg bg-card border">
               <Zap className="h-6 w-6 text-muted-foreground" />
