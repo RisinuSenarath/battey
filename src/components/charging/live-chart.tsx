@@ -33,8 +33,8 @@ export function LiveChart({ data }: LiveChartProps) {
     return Object.entries(data)
       .map(([timestamp, values]) => ({
         timestamp: parseInt(timestamp, 10),
-        voltage: values.voltage,
-        current: values.current,
+        voltage: Number(values.voltage),
+        current: Number(values.current),
       }))
       .sort((a, b) => a.timestamp - b.timestamp);
   }, [data]);
@@ -89,7 +89,13 @@ export function LiveChart({ data }: LiveChartProps) {
           cursor={true}
           content={<ChartTooltipContent
             indicator="line"
-            labelFormatter={(label) => new Date(Number(label)).toLocaleString()}
+            labelFormatter={(label) => {
+              const date = new Date(Number(label));
+              if (!isNaN(date.getTime())) {
+                return date.toLocaleString();
+              }
+              return 'Invalid Date';
+            }}
           />}
         />
         <ChartLegend content={<ChartLegendContent />} />
