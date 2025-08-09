@@ -90,12 +90,7 @@ export function LiveChart({ data }: LiveChartProps) {
           cursor={true}
           content={<ChartTooltipContent
             indicator="line"
-            labelFormatter={(label) => {
-                if (typeof label === 'number') {
-                    return new Date(label).toLocaleTimeString();
-                }
-                return 'Invalid Time';
-            }}
+            hideLabel={true}
           />}
         />
         <ChartLegend content={<ChartLegendContent />} />
