@@ -54,7 +54,7 @@ export function LiveChart({ data }: LiveChartProps) {
         accessibilityLayer
         data={chartData}
         margin={{
-          left: -20,
+          left: 12,
           right: 12,
           top: 5
         }}
