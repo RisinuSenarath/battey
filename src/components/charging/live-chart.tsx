@@ -89,7 +89,7 @@ export function LiveChart({ data }: LiveChartProps) {
           cursor={true}
           content={<ChartTooltipContent
             indicator="line"
-            labelFormatter={(label) => new Date(label).toLocaleString()}
+            labelFormatter={(label) => new Date(Number(label)).toLocaleString()}
           />}
         />
         <ChartLegend content={<ChartLegendContent />} />
