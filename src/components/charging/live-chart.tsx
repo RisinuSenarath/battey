@@ -48,8 +48,8 @@ export function LiveChart({ data }: LiveChartProps) {
   }
 
   return (
-    <div className="overflow-x-auto h-[300px]">
-      <div className="min-w-[600px]">
+    <div className="h-[300px] overflow-x-auto">
+      <div className="min-w-[600px] h-full">
         <ChartContainer config={chartConfig}>
             <LineChart
             accessibilityLayer
